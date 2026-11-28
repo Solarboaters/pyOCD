@@ -1,6 +1,7 @@
 # pyOCD debugger
 # Copyright (c) 2025 Arm Limited
 # Copyright (c) 2020-2021 Federico Zuccardi Merli
+# Copyright (c) 2026 Solarboaters
 # SPDX-License-Identifier: Apache-2.0
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -15,6 +16,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+from .common import read_double_float_registers
 from .provider import (TargetThread, ThreadProvider)
 from .common import (read_c_string, HandlerModeThread,
                      EXC_RETURN_EXT_FRAME_MASK,
@@ -187,6 +189,7 @@ class ThreadXThreadContext(DebugContext):
             self._nofpu_register_offsets.update(
                 self.NOFPU_REGISTER_OFFSETS_V6M)
 
+    @read_double_float_registers
     def read_core_registers_raw(self, reg_list):
         reg_list = [index_for_reg(reg) for reg in reg_list]
         reg_vals = []

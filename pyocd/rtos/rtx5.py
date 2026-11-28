@@ -1,5 +1,6 @@
 # pyOCD debugger
 # Copyright (c) 2016-2020,2025 Arm Limited
+# Copyright (c) 2026 Solarboaters
 # SPDX-License-Identifier: Apache-2.0
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -13,6 +14,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+from .common import read_double_float_registers
 from .provider import (TargetThread, ThreadProvider)
 from .common import (read_c_string, HandlerModeThread, EXC_RETURN_EXT_FRAME_MASK, EXC_RETURN_SECURE_STACK_MASK)
 from ..core import exceptions
@@ -137,6 +139,7 @@ class RTXThreadContext(DebugContext):
         self._has_fpu = self.core.has_fpu
         self._has_security_extension = Target.SecurityState.SECURE in self.core.supported_security_states
 
+    @read_double_float_registers
     def read_core_registers_raw(self, reg_list):
         reg_list = [index_for_reg(reg) for reg in reg_list]
         reg_vals = []

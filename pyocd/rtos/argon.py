@@ -1,5 +1,6 @@
 # pyOCD debugger
 # Copyright (c) 2016-2020,2025 Arm Limited
+# Copyright (c) 2026 Solarboaters
 # SPDX-License-Identifier: Apache-2.0
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -14,6 +15,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+from .common import read_double_float_registers
 from .provider import (TargetThread, ThreadProvider)
 from .common import (read_c_string, HandlerModeThread, EXC_RETURN_EXT_FRAME_MASK)
 from ..core import exceptions
@@ -153,6 +155,7 @@ class ArgonThreadContext(DebugContext):
         self._thread = thread
         self._has_fpu = self.core.has_fpu
 
+    @read_double_float_registers
     def read_core_registers_raw(self, reg_list):
         reg_list = [index_for_reg(reg) for reg in reg_list]
         reg_vals = []

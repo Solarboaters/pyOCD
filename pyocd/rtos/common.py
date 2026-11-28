@@ -1,6 +1,7 @@
 # pyOCD debugger
 # Copyright (c) 2016,2025 Arm Limited
 # Copyright (c) 2021 Chris Reed
+# Copyright (c) 2026 Solarboaters
 # SPDX-License-Identifier: Apache-2.0
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,6 +17,11 @@
 # limitations under the License.
 
 import logging
+from functools import wraps
+from typing import Callable, List, Sequence, Union
+
+from ..debug.context import DebugContext
+from ..coresight.cortex_m_core_registers import CortexMCoreRegisterInfo
 
 from .provider import TargetThread
 from ..core import exceptions
@@ -30,6 +36,29 @@ EXC_RETURN_EXT_FRAME_MASK = (1 << 4)
 # to restore stack frame on exception return. The bit is 0 if the Non-secure
 # stack is used or 1 if the Secure stack is used.
 EXC_RETURN_SECURE_STACK_MASK = (1 << 6)
+
+def read_double_float_registers(read_registers: Callable) -> Callable:
+    """Read D registers through their S-register aliases in the same thread context."""
+    @wraps(read_registers)
+    def read(self: DebugContext, reg_list: Sequence[Union[str, int]]) -> List[int]:
+        registers = [CortexMCoreRegisterInfo.get(reg) for reg in reg_list]
+        if not any(reg.is_double_float_register for reg in registers):
+            return read_registers(self, reg_list)
+
+        expanded = []
+        for reg in registers:
+            if reg.is_double_float_register:
+                expanded.extend([-reg.index, -reg.index + 1])
+            else:
+                expanded.append(reg.index)
+        values = iter(read_registers(self, expanded))
+        result = []
+        for reg in registers:
+            low = next(values)
+            result.append(low | (next(values) << 32) if reg.is_double_float_register else low)
+        return result
+    return read
+
 
 def read_c_string(context, ptr):
     """@brief Reads a null-terminated C string from the target."""
